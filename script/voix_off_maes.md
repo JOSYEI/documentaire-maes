@@ -1,0 +1,61 @@
+# Voix Off - Documentaire Maes (240.0s / 160 cuts)
+
+## Scène 1 (00:00–00:25) : Ouverture Choc
+[CUT] De Sevran à Dubaï, de Casablanca à Tanger. [BASS DROP]
+[CUT] Un mandat d'arrêt international plane. [SFX]
+[CUT] Une notice rouge émise par Interpol. [SFX]
+[CUT] Mais rappelons la stricte présomption d'innocence. [CUT]
+[CUT] Pour tous les faits non jugés à ce jour. [CUT]
+[CUT] Le destin d'une figure du rap français bascule. [CUT]
+[CUT] Entre ombres judiciaires et exil doré. [SFX]
+[CUT] Plongée exclusive au cœur des dossiers. [CUT]
+[CUT] De Sevran aux tribunaux marocains. [CUT]
+[CUT] Chaque seconde compte dans cette descente. [CUT]
+
+## Scène 2 (00:25–01:05) : Les Origines et l'Ascension
+[CUT] Walid Georgey, né le 10 janvier 1995 à Villepinte. [CUT]
+[CUT] Enfance et ancrage aux Beaudottes à Sevran. [CUT]
+[CUT] Entre 2016 et 2017, les premiers dossiers à Villepinte. [CUT]
+[CUT] Les affaires de stupéfiants façonnent la rue. [CUT]
+[CUT] Puis la musique comme seule échappatoire. [CUT]
+[CUT] Le projet Réelle vie marque les esprits. [CUT]
+[CUT] L'album Pure en 2018 explose les compteurs. [CUT]
+[CUT] Disque de platine, la rue valide en masse. [CUT]
+[CUT] Les Derniers Salopards en 2020 enfonce le clou. [CUT]
+[CUT] Collaborations prestigieuses et sommets des charts. [CUT]
+
+## Scène 3 (01:05–02:05) : Tournant, Exil et Tensions
+[CUT] Décembre 2021 : le tournage tendu de Kalenji. [SFX]
+[CUT] Voitures brûlées, ambiance de guerre urbaine. [CUT]
+[CUT] Ruptures de contrats et tensions dans le milieu. [CUT]
+[CUT] Choix radical de l'exil doré à Dubaï. [CUT]
+[CUT] Nouveaux réseaux, nouveaux contrats de distribution. [CUT]
+[CUT] Clashs retentissants sur les réseaux sociaux. [CUT]
+[CUT] Décembre 2022 : la mort tragique de Batzo. [SFX]
+[CUT] Une onde de choc dans le rap game. [CUT]
+[CUT] Les enquêtes s'entassent dans l'ombre. [CUT]
+[CUT] La pression judiciaire s'accélère. [CUT]
+
+## Scène 4 (02:05–03:15) : L'Engrenage Judiciaire
+[CUT] Dossier 2018/2024 : dix mois ferme par défaut. [CUT]
+[CUT] L'affaire de Bercy finalement annulée en justice. [CUT]
+[CUT] Mais les enquêtes du 93 restent pendantes. [CUT]
+[CUT] Rappelons la présomption d'innocence totale ici. [CUT]
+[CUT] Au Maroc, sept ans prononcés en première instance. [CUT]
+[CUT] Puis ramenés à un an en appel le 6 novembre 2026. [CUT]
+[CUT] La détention provisoire se prolonge. [SFX]
+[CUT] Les avocats multiplient les recours. [CUT]
+[CUT] L'étau judiciaire se resserre inexorablement. [CUT]
+[CUT] Entre la France et le Royaume chérifien. [CUT]
+
+## Scène 5 (03:15–04:00) : Interpellation et Conclusion
+[CUT] 24 décembre 2026 : interpellation à Marrakech. [BASS DROP]
+[CUT] Double nationalité franco-marocaine invoquée. [CUT]
+[CUT] La question cruciale de l'extradition non acquise. [CUT]
+[CUT] Un feuilleton judiciaire hors norme. [SFX]
+[CUT] Walid Georgey face à son destin final. [CUT]
+[CUT] Entre mythe musical et réalité carcérale. [CUT]
+[CUT] Le rideau tombe sur une trajectoire brisée. [CUT]
+[CUT] Fin de cette investigation documentaire. [CUT]
+[CUT] Restez connectés pour les suites. [CUT]
+[CUT] Fin du documentaire. [SFX]
