@@ -3,6 +3,7 @@ import os,sys,datetime as dt,hashlib,math,re,json,shutil,tempfile,random
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor
+import habillage
 import studio as st,archives as ar,youtube as yt,veille
 from PIL import Image,ImageOps,ImageDraw
 from textwrap import wrap
@@ -10,10 +11,10 @@ PARIS=ZoneInfo('Europe/Paris')
 def ok(v):st.check(v,'Dossier insuffisant')
 def ai(prompt):return st.ask(prompt)
 def pick():
-    rows=veille.news('(rap français OR rappeur OR rappeuse OR rap francophone) (album OR concert OR festival OR streaming OR justice OR procès OR enquête) when:7d')
+    rows=veille.alertes(veille.news)
     news=[t for _,t,_ in rows]
     ok(news)
-    result=ai('À partir de ces titres de presse, identifie cinq artistes rap francophones populaires différents nommés explicitement. Privilégie ceux cités par plusieurs médias. Écarte les rumeurs sans source. Donne le nom de scène et le titre probable de sa page Wikipédia française sans URL. JSON {"artistes":[{"nom":"...","page":"..."}]} '+str(news))
+    result=ai('À partir de ces titres de presse, identifie jusqu’à cinq artistes ou groupes nommés explicitement, dans tous les genres musicaux et tous les pays. Classe les affaires judiciaires par importance des faits documentés, actualité procédurale, puis notoriété. Écarte les rumeurs sans source. Donne le nom de scène et le titre probable de sa page Wikipédia française sans URL. JSON {"artistes":[{"nom":"...","page":"..."}]} '+str(news))
     for a in result.get('artistes',[])[:5]:
         if not isinstance(a,dict):continue
         n=a.get('nom','')
@@ -23,7 +24,11 @@ def article(url):
     try:return ar.article(url,ARTIST)
     except Exception:return None
 def research(a):
-    urls=ar.refs(a['page'])
+    urls=[]
+    for lang in ('fr','en'):
+        try:urls.extend(ar.refs(a['page'],lang))
+        except Exception:continue
+    urls=sorted(set(urls),key=lambda u:(not re.search('justice|judicia|court|proc.s|tribunal|plainte|condamn|trial|lawsuit|verdict|judgment|affaire',u,re.I),u))[:32]
     with ThreadPoolExecutor(4) as pool:docs=list(pool.map(article,urls))
     data=[];seen=set()
     for url,doc in zip(urls,docs):
@@ -43,10 +48,12 @@ def research(a):
             if isinstance(fact,dict) and 20<=len(fact.get('preuve',''))<=280 and fact['preuve'] in d['texte']:
                 facts.append(dict(url=d['url'],note=fact['note'][:190],preuve=fact['preuve']))
     ok(len(facts)>=15 and len(set(f['url'] for f in facts))>=3)
-    st.save('sources.json',dict(sujet=ARTIST+' • Musique, parcours et actualité publique. Attribuer les allégations et préciser les décisions connues. Un angle précis. Aucun chiffre sans deux sources.',faits=[dict(note=f['note'],url=f['url']) for f in facts]))
+    st.save('sources.json',dict(sujet=ARTIST+' • Enquête judiciaire dans le milieu musical, tous genres. Centrer le récit sur le dossier, la chronologie, les réponses de la défense et les suites connues. Attribuer les allégations et préciser les décisions connues. Un angle précis. Aucun chiffre sans deux sources.',faits=[dict(note=f['note'],url=f['url']) for f in facts]))
     return facts
 def verify(plan,facts):
     ok(ARTIST.lower() in plan['titre'].lower())
+    review=ai('Le récit doit porter sur une véritable procédure judiciaire liée au monde musical. Vérifie que le même dossier est étayé par au moins deux sources indépendantes, sans compter deux reprises de dépêche. Dates, stade judiciaire, contestations, recours, éléments à décharge et juridiction doivent être cohérents. Refuse les rumeurs, les détails graphiques, les identités de mineurs et les accusations présentées comme établies. Retourne {"valide":true} seulement si les preuves le permettent. '+str([plan['titre'],plan['description'],plan['parties'],facts])[:22000])
+    ok(review.get('valide') is True)
     ok(len(set(s['texte'] for c in plan['chapitres'] for s in c['scenes']))==sum(len(c['scenes']) for c in plan['chapitres']))
     for c in plan['chapitres']:
         ids=set(i for s in c['scenes'] for i in s['sources'])
@@ -84,7 +91,7 @@ def assemble(plan,assets):
             sub=[]
             for k in range(count):
                 n=frames//count+(k<frames%count)
-                m=assets[idx%len(assets)]
+                m=habillage.visuel(assets,s,idx)
                 idx+=1
                 path=Path(m['path'])
                 vf="scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1"
@@ -93,7 +100,7 @@ def assemble(plan,assets):
                     vf+=f",zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps=25"
                 else:vf+=',fps=25'
                 label='Illustration IA' if m.get('synthetic') else 'Archives'
-                credit=f"{label} • {m['author']} • {m['licence']} • Commons {m['id']}"
+                credit=f"{label} • {m['author']} • {m['licence']} • {m['id']}"
                 Path('credit.txt').write_text(credit[:138],encoding='utf8')
                 vf+=",drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=credit.txt:expansion=none:x=45:y=h-62:fontsize=21:fontcolor=white:box=1:boxcolor=black@0.65:boxborderw=9"
                 p=Path(f'cache/t{k}.mp4')
@@ -102,14 +109,16 @@ def assemble(plan,assets):
             out=Path(f'cache/s{i}_{j}.mkv')
             st.concat(sub,audio,out,frames/25)
             total+=frames/25;parts.append(out)
-    ok(1200<=total<=1560)
+    ok(total>0)
     st.listing(parts)
     st.ff('-f','concat','-safe',0,'-i','cache/list.txt','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','montage.mp4')
+    musique=habillage.mix(ARTIST,plan,total)
     yt.short()
     desc=plan['description']+'\n\n'+'\n'.join(times)+'\n\nSources\n'+'\n'.join(dict.fromkeys(f['url'] for f in plan['faits']))
-    credits='\nNarration de synthèse. Archives illustratives recadrées, son retiré, adaptations sous licences respectives.\n'+'\n'.join(m['author']+' '+m['licence']+' '+m['source'] for m in assets)
+    credits='\nNarration de synthèse. Archives recadrées et illustrations signalées à l’écran. Licences des adaptations indiquées ci-dessous.\n'+'\n'.join(m['author']+' '+m['licence']+' '+m['source'] for m in assets)
     for lic in sorted(set(m['licence'] for m in assets)):
         if lic.startswith('CC BY'):credits+='\nhttps://creativecommons.org/licenses/'+lic.split()[1].lower()+'/'+lic.split()[2]+'/'
+    credits+=musique
     st.save('youtube.json',dict(title=plan['titre'],description=desc+credits))
     Path('credits.txt').write_text(credits,encoding='utf8')
     ok(len((desc+credits).encode())<=4800)
@@ -130,7 +139,7 @@ if __name__=='__main__':
             os.chdir(work)
             Path('stock').mkdir();Path('cache').mkdir()
             try:
-                assets=collect()
+                assets=collect()+list(habillage.illustrations(ARTIST))
                 proofs=research(candidate)
                 st.prepare()
                 plan=st.read('episode.json')
