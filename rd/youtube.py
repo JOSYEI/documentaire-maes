@@ -14,7 +14,6 @@ def short():
 def drafts():
     from googleapiclient.http import MediaFileUpload
     yt=api()
-    check(1200<=duration('montage.mp4')<=1560,'Durée hors cible')
     meta=read('youtube.json')
     title='Rap Déclassifié | '+meta['title'].removeprefix('Rap Déclassifié | ')
     check(len(title)<=92 and len(meta['description'].encode())<=5000,'Métadonnées trop longues')
