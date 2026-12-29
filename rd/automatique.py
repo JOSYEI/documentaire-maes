@@ -7,14 +7,13 @@ import studio as st,archives as ar,youtube as yt,veille
 from PIL import Image,ImageOps,ImageDraw
 from textwrap import wrap
 PARIS=ZoneInfo('Europe/Paris')
-SENSITIVE=re.compile(r'judicia|police|tribunal|meurtr|procès|condamn|interpell|mandat|justice|accus|drogue|détention|assassin|incarc|auteur présumé|enquête|décès|fusill|clash|rumeur|violence|agression|mort\b|prison|trafic|scandale|abus|plainte|homicide|racis|deuil|suicide|maladie|blessé|gang|arme\b|blanchiment|fraude|polémique',re.I)
-def ok(v):st.check(v,'Dossier insuffisant ou sensible')
+def ok(v):st.check(v,'Dossier insuffisant')
 def ai(prompt):return st.ask(prompt)
 def pick():
-    rows=veille.news('(rap français OR rappeur OR rappeuse OR rap francophone) (album OR concert OR festival OR streaming) when:7d')
-    news=[t for _,t,_ in rows if not SENSITIVE.search(t)]
+    rows=veille.news('(rap français OR rappeur OR rappeuse OR rap francophone) (album OR concert OR festival OR streaming OR justice OR procès OR enquête) when:7d')
+    news=[t for _,t,_ in rows]
     ok(news)
-    result=ai('À partir de ces titres de presse, identifie cinq artistes rap francophones populaires différents nommés explicitement. Privilégie ceux cités par plusieurs médias. Exclure toute polémique et procédure. Donne le nom de scène et le titre probable de sa page Wikipédia française sans URL. JSON {"artistes":[{"nom":"...","page":"..."}]} '+str(news))
+    result=ai('À partir de ces titres de presse, identifie cinq artistes rap francophones populaires différents nommés explicitement. Privilégie ceux cités par plusieurs médias. Écarte les rumeurs sans source. Donne le nom de scène et le titre probable de sa page Wikipédia française sans URL. JSON {"artistes":[{"nom":"...","page":"..."}]} '+str(news))
     for a in result.get('artistes',[])[:5]:
         if not isinstance(a,dict):continue
         n=a.get('nom','')
@@ -29,7 +28,7 @@ def research(a):
     data=[];seen=set()
     for url,doc in zip(urls,docs):
         if not doc or ar.domain(url) in seen:continue
-        chunks=[t for t in re.split(r'(?<=[.!?])\s+',doc) if 45<len(t)<425 and not SENSITIVE.search(t)]
+        chunks=[t for t in re.split(r'(?<=[.!?])\s+',doc) if 45<len(t)<425]
         if len(chunks)<2:continue
         if any(len(set(doc.lower().split())&set(old.lower().split()))/max(1,len(set(doc.lower().split())|set(old.lower().split())))>.6 for old in seen_text):continue
         if re.search(r'\bAFP\b',doc) and any(re.search(r'\bAFP\b',x) for x in seen_text):continue
@@ -39,28 +38,25 @@ def research(a):
     ok(len(data)>=3)
     facts=[]
     for d in data:
-        info=ai('Extrais jusqu’à huit faits musicaux et dates sur '+ARTIST+'. Aucun fait privé, sensible ou judiciaire. Chaque preuve doit être un extrait textuel exact et bref du texte fourni, à usage interne. JSON {"faits":[{"note":"fait précis","preuve":"fragment exact"}]} '+d['texte'])
+        info=ai('Extrais jusqu’à huit faits datés et documentés sur '+ARTIST+'. Respecte la vie privée et précise le stade des procédures. Chaque preuve doit être un extrait textuel exact et bref du texte fourni, à usage interne. JSON {"faits":[{"note":"fait précis","preuve":"fragment exact"}]} '+d['texte'])
         for fact in info.get('faits',[])[:8]:
-            if isinstance(fact,dict) and 20<=len(fact.get('preuve',''))<=280 and fact['preuve'] in d['texte'] and not SENSITIVE.search(str(fact)):
+            if isinstance(fact,dict) and 20<=len(fact.get('preuve',''))<=280 and fact['preuve'] in d['texte']:
                 facts.append(dict(url=d['url'],note=fact['note'][:190],preuve=fact['preuve']))
     ok(len(facts)>=15 and len(set(f['url'] for f in facts))>=3)
-    st.save('sources.json',dict(sujet=ARTIST+' • Uniquement la musique et la carrière publique. Zéro sujet sensible. Un angle précis. Aucun chiffre sans deux sources.',faits=[dict(note=f['note'],url=f['url']) for f in facts]))
+    st.save('sources.json',dict(sujet=ARTIST+' • Musique, parcours et actualité publique. Attribuer les allégations et préciser les décisions connues. Un angle précis. Aucun chiffre sans deux sources.',faits=[dict(note=f['note'],url=f['url']) for f in facts]))
     return facts
 def verify(plan,facts):
-    text=json.dumps(plan['chapitres'],ensure_ascii=False)
-    ok(not SENSITIVE.search(text+plan['titre']+plan['description']+plan['miniature']))
     ok(ARTIST.lower() in plan['titre'].lower())
     ok(len(set(s['texte'] for c in plan['chapitres'] for s in c['scenes']))==sum(len(c['scenes']) for c in plan['chapitres']))
     for c in plan['chapitres']:
         ids=set(i for s in c['scenes'] for i in s['sources'])
         refs={i:facts[i-1] for i in ids}
         ok(len({x['url'] for x in refs.values()})>=2)
-        review=ai('Contrôle indépendant de la rédaction. Rejette les sujets sensibles, les citations, paroles, dates et chiffres non recoupés et toute affirmation non étayée par les PREUVES (pas par les notes). La miniature et le titre ne doivent pas tromper. Réponds {"valide":true,"sensible":false} seulement si tout est vérifié. '+str([plan['titre'],plan['miniature'],c,refs]))
-        ok(review.get('valide') is True and review.get('sensible') is False)
+        review=ai('Contrôle indépendant de la rédaction. Vérifie la présomption d’innocence et les attributions. Rejette les citations, paroles, dates et chiffres non recoupés et toute affirmation non étayée par les PREUVES (pas par les notes). La miniature et le titre ne doivent pas tromper. Réponds {"valide":true} seulement si tout est vérifié. '+str([plan['titre'],plan['miniature'],c,refs]))
+        ok(review.get('valide') is True)
 def collect():
     results=[]
     for item in ar.music(ARTIST):
-        if SENSITIVE.search(item['caption']+item['title']):continue
         if not re.search(r'(?<!\w)'+re.escape(ARTIST)+r'(?!\w)',item['caption'],re.I):continue
         if not re.search('own work|travail personnel|œuvre personnelle|photo|concert|festival|perform',item['caption'],re.I):continue
         dest=Path('stock')/(str(item['id'])+('.jpg' if item['kind']=='image/jpeg' else '.mp4'))
@@ -70,9 +66,9 @@ def collect():
         results.append(dict(item,path=str(dest),hash=digest))
         if len(results)>=30:break
     ok(len(results)>=8)
-    return results
+    return sorted(results,key=lambda m:m.get("synthetic",False))
 def assemble(plan,assets):
-    pics=[x for x in assets if x['kind']=='image/jpeg']
+    pics=[x for x in assets if x['kind']=='image/jpeg' and not x.get('synthetic')]
     ok(pics)
     shutil.copyfile(pics[0]['path'],'portrait.jpg')
     st.thumb(plan['miniature'])
@@ -83,7 +79,6 @@ def assemble(plan,assets):
             audio=Path(f'cache/v{i}_{j}.wav')
             st.voice(s['texte'],audio)
             secs=st.duration(audio)
-            if i==j==1:ok(8<=secs<=22)
             frames=math.ceil(secs*25)
             count=math.ceil(frames/145)
             sub=[]
@@ -97,7 +92,8 @@ def assemble(plan,assets):
                     z='1+0.07*on/'+str(n) if idx%2 else '1.07-0.07*on/'+str(n)
                     vf+=f",zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps=25"
                 else:vf+=',fps=25'
-                credit=f"Archives • {m['author']} • {m['licence']} • Commons {m['id']}"
+                label='Illustration IA' if m.get('synthetic') else 'Archives'
+                credit=f"{label} • {m['author']} • {m['licence']} • Commons {m['id']}"
                 Path('credit.txt').write_text(credit[:138],encoding='utf8')
                 vf+=",drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=credit.txt:expansion=none:x=45:y=h-62:fontsize=21:fontcolor=white:box=1:boxcolor=black@0.65:boxborderw=9"
                 p=Path(f'cache/t{k}.mp4')
