@@ -73,7 +73,7 @@ def thumb(title):
     im.save('miniature.jpg',quality=92)
 def voice(text,path):
     from piper import PiperVoice
-    if not hasattr(voice,'model'):voice.model=PiperVoice.load('fr_FR-tom-medium.onnx')
+    if not hasattr(voice,'model'):voice.model=PiperVoice.load(str(ROOT/'fr_FR-tom-medium.onnx'))
     with wave.open(str(path),'wb') as out:voice.model.synthesize_wav(text,out)
 def clock(sec):
     m,s=divmod(int(sec),60)
