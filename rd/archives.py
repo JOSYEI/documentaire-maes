@@ -34,10 +34,11 @@ def search(q):
         if not author or len(author)>100 or re.search('unknown|no machine|inconnu',author,re.I):continue
         if not re.search(r'(?<!\w)'+re.escape(q)+r'(?!\w)',name.replace('_',' ')+' '+desc,re.I):continue
         if info['width']<640 or info['height']<480 or info['size']>45000000:continue
-        if re.search(r'ai.generated|generative|midjourney|stable.diffusion|illustration|logo|drawing|fan.art|affiche|poster|screenshot|dall.e|artificial.intelligence|rendered|montage|fake|deepfake',name+' '+desc,re.I):continue
+        synthetic=bool(re.search(r'ai.generated|generative|midjourney|stable.diffusion|dall.e|artificial.intelligence|generated with AI|généré.e? par IA',name+' '+desc,re.I))
+        if re.search(r'logo|fan.art|affiche|poster|screenshot|fake|deepfake',name+' '+desc,re.I):continue
         if info['mime'] not in ['image/jpeg','video/webm']:continue
         if info['mime']=='video/webm' and re.search('music|concert|song|performance|clip|live|musique',name+' '+desc,re.I):continue
-        yield dict(id=p['pageid'],title=name,author=author,licence=lic,source='https://commons.wikimedia.org/?curid='+str(p['pageid']),file=url,kind=info['mime'],caption=desc)
+        yield dict(synthetic=synthetic,id=p['pageid'],title=name,author=author,licence=lic,source='https://commons.wikimedia.org/?curid='+str(p['pageid']),file=url,kind=info['mime'],caption=desc)
 def acquire(item,dest):
     data=get(item['file'],size=45000000)
     if item['kind']=='image/jpeg':
