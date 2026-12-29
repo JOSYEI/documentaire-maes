@@ -34,7 +34,7 @@ def prepare():
         target=165 if i in (0,9) else 360
         print(i+1,title,flush=True)
         part=ask(base+'\nPlan '+str(plan['parties'])+'\nFin précédente '+str(plan['chapitres'][-1:])[-600:]+
-            f'\nÉcris uniquement la partie {i+1}, {title}, environ {target} mots, en français oral, voix posée et phrases variées. Première scène du premier chapitre autonome en 38 à 42 mots pour un Short. Chaque autre scène de 30 à 50 mots appelle un visuel concret. Attribue oralement les faits sensibles. Pas de répétitions. Termine par une transition, ou une vraie conclusion en partie 10. '+
+            f'\nÉcris uniquement la partie {i+1}, {title}, environ {target} mots, en français oral, voix posée et phrases variées. Première scène du premier chapitre autonome, de longueur adaptée au récit, pour un Short. Chaque autre scène de 30 à 50 mots appelle un visuel concret. Attribue oralement les faits sensibles. Pas de répétitions. Termine par une transition, ou une vraie conclusion en partie 10. '+
             'Format {"scenes":[{"texte":"","visuel":"","sources":[1]}]}')
         check(part.get('scenes'),'Sources insuffisantes pour '+str(title))
         for s in part['scenes']:
