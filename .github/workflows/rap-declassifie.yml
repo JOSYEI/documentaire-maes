@@ -1,0 +1,21 @@
+name: Rap Déclassifié
+run-name: Rap Déclassifié • Veille
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'
+      timezone: Europe/Paris
+  push:
+    branches: [main]
+    paths: ['rd/veille.py', '.github/workflows/rap-declassifie.yml']
+permissions:
+  contents: read
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 rd/veille.py
