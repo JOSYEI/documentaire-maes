@@ -5,7 +5,8 @@ LIB = Path(__file__).resolve().parent.parent / 'mediatheque'
 AMBIANCES = {'fond_portrait':'portrait','fond_ascension':'ascension','fond_enquete':'enquete',
              'fond_justice':'justice','fond_recueillement':'recueillement','fond_conclusion':'conclusion'}
 rows = []
-for p in sorted(LIB.glob('fond_*.wav')):
+for p in sorted(LIB.iterdir()):
+    if p.suffix.lower() not in ('.mp3','.wav','.flac','.m4a'): continue
     mood = AMBIANCES.get(p.stem)
     if not mood: continue
     rows.append(dict(fichier=p.name, type='fond', ambiance=[mood], style=['neutre'],
