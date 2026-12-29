@@ -23,8 +23,18 @@ Ce dépôt est public. Aucun média, article intégral, jeton ou script privé n
 
 La variable RD_MEDIATHEQUE désigne un dépôt GitHub privé propriétaire/dépôt contenant les fichiers fournis par le créateur. RD_LECTURE est un secret GitHub limité à la lecture de ce dépôt. À la racine, catalogue.json contient une liste d’objets avec fichier, type, credit et autorise_youtube (booléen). Utiliser uniquement des fichiers dont les droits couvrent la diffusion et le montage.
 
-- Le type extrait associe artiste, debut et duree en secondes. Les passages de deux à trois secondes sont placés aux changements de chapitre.
+- Le type extrait associe artiste, debut et duree en secondes. Les passages de deux à trois secondes sont réservés aux portraits et aux chapitres sur le parcours musical.
 - Le type fond permet d’ajouter une piste avec une licence adaptée.
 - Le type illustration associe artiste et contexte à une image ou vidéo de complément déjà générée. Le montage indique son origine à l’écran.
 
 Les archives photographiques réelles restent prioritaires. Les éléments complémentaires sont sélectionnés selon le texte de la scène. Si la médiathèque est absente, la narration reste autonome.
+
+### Choix du fond par chapitre
+
+Chaque fond peut préciser un artiste, un ou plusieurs styles et une ou plusieurs ambiances. Le champ artiste réserve la piste à cet artiste. Le programme cherche les styles dans le titre, la description et les notes qui mentionnent l’artiste. Il détecte l’ambiance dans le texte du chapitre. Les deux critères utilisent des mots-clés. Exemples de champs pour une piste autorisée du catalogue :
+
+```json
+{"type":"fond","style":["rap","drill"],"ambiance":["portrait","ascension"]}
+```
+
+Ajouter les champs fichier, credit et autorise_youtube indiqués plus haut. Les valeurs d’ambiance sont portrait, ascension, enquete, justice, recueillement, conclusion et neutre. Pour un fond transversal, omettre style. Pour les passages judiciaires et les hommages, seuls les fonds portant une ambiance correspondante ou neutre sont admis. La sélection favorise la variété et applique des fondus. Sans piste compatible, la voix reste seule. Le Short reprend le mixage de la première scène.
