@@ -1,11 +1,12 @@
 from veille import *
 from concurrent.futures import ThreadPoolExecutor
 QUERIES={
-'Justice et procédures':'(rappeur OR rappeuse) (tribunal OR parquet OR condamnation OR enquête) (site:leparisien.fr OR site:lemonde.fr OR site:ouest-france.fr OR site:afp.com OR site:justice.fr) when:7d',
-'Enquêtes et archives':'(rappeur OR rap) (site:revue21.fr OR site:xxi.fr OR site:rts.ch OR site:radiofrance.fr) when:365d',
+'Justice et procédures':MUSIQUE+' (tribunal OR parquet OR condamnation OR enquête) (site:leparisien.fr OR site:lemonde.fr OR site:ouest-france.fr OR site:afp.com OR site:justice.fr) when:7d',
+'Enquêtes et archives':MUSIQUE+' (site:revue21.fr OR site:xxi.fr OR site:rts.ch OR site:radiofrance.fr) when:365d',
 'Classements officiels':'site:snepmusique.com (certification OR albums OR singles) when:30d',
 'Chiffres à vérifier':'site:rap2france.com certifications when:30d',
-'Signal et entretiens':'(rappeur OR rappeuse) (entretien OR interview OR label) when:7d'}
+'Signal et entretiens':MUSIQUE+' (entretien OR interview OR label) when:7d'}
+QUERIES['Justice internationale']='(singer OR musician OR band OR songwriter) (trial OR lawsuit OR verdict OR court) when:7d'
 def fetch(item):
     try:return item[0],news(item[1])
     except Exception:return item[0],None
@@ -19,7 +20,7 @@ def report():
     out=['# Rap Déclassifié • '+now.strftime('%d/%m/%Y'),'N1 = pièce à obtenir avant traitement · N2 = à recouper · N3 = écarté. Aucun titre ne vaut preuve.']
     if now.weekday()==0 or os.getenv('GITHUB_EVENT_NAME')!='schedule':out.append(build(now)[0])
     out+=['[SNEP](https://snepmusique.com/) · [Rap2France](https://rap2france.com/certifications) · [Entretien de référence](https://www.youtube.com/watch?v=l7NmZgFvI0A)',
-          'Vérifier la source primaire, le lieu, les dates de publication et des faits, les suites, recours et démentis. Regrouper les reprises AFP, ne jamais compter les relais comme confirmations. Archives à consulter séparément : L’Empire, XXI, podcasts, journalistes, labels et comptes rap sur X.']
+          'Vérifier la source primaire, le lieu, les dates de publication et des faits, les suites, recours et démentis. Regrouper les reprises AFP, ne jamais compter les relais comme confirmations. Archives à consulter séparément : L’Empire, XXI, podcasts, journalistes, labels et comptes musicaux sur X.']
     seen=set();rejected=0;ok=0
     with ThreadPoolExecutor(5) as pool:
         for section,rows in pool.map(fetch,QUERIES.items()):
@@ -28,7 +29,7 @@ def report():
             ok+=1
             if not rows:out.append('Aucun résultat indexé.')
             for source,t,url in sorted(rows,key=lambda a:classify(a[1])):
-                if section=='Justice et procédures' and not re.search(r'\brap\b|rappeu|hip.hop|artiste|chanteu',t,re.I):continue
+                if section=='Justice et procédures' and not re.search(r'\brap\b|rappeu|hip.hop|artiste|chanteu|musici|musique|label|festival|concert|groupe|producteur|compositeur|dj\b',t,re.I):continue
                 key=re.sub(r'\W','',t.split(' - ')[0].lower())
                 if key in seen:continue
                 seen.add(key)
