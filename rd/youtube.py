@@ -19,12 +19,29 @@ def drafts():
     meta=read('youtube.json')
     title='Rap Déclassifié | '+meta['title'].removeprefix('Rap Déclassifié | ')
     check(len(title)<=92 and len(meta['description'].encode())<=5000,'Métadonnées trop longues')
+    uploaded=[]
     for video in ('montage.mp4','short.mp4'):
-        snippet=dict(title=title+(' #Shorts' if video=='short.mp4' else ''),description=meta['description'] if video=='montage.mp4' else 'Rap Déclassifié • Extrait du documentaire. Narration de synthèse.',categoryId='24')
+        snippet=dict(title=title+(' #Shorts' if video=='short.mp4' else ''),description=meta['description'] if video=='montage.mp4' else 'Rap Déclassifié • Extrait du documentaire.'+( __import__('pathlib').Path('credits.txt').read_text('utf8') if os.path.isfile('credits.txt') else ' Narration de synthèse.'),categoryId='24')
         req=yt.videos().insert(part='snippet,status',notifySubscribers=False,body=dict(snippet=snippet,status=dict(privacyStatus='private',containsSyntheticMedia=True)),media_body=MediaFileUpload(video,chunksize=8388608,resumable=True))
         result=None
         while result is None:_,result=req.next_chunk(num_retries=3)
+        uploaded.append(result['id'])
         if video=='montage.mp4':yt.thumbnails().set(videoId=result['id'],media_body=MediaFileUpload('miniature.jpg')).execute()
+    if os.getenv('RD_MODE')=='AUTO' and os.path.isfile('credits.txt') and os.getenv('GITHUB_WORKFLOW')=='Rap Déclassifié • Production':
+        from zoneinfo import ZoneInfo
+        zone=ZoneInfo('Europe/Paris')
+        now=datetime.datetime.now(zone)
+        start=now.replace(hour=18,minute=30,second=0,microsecond=0)
+        if start<now+datetime.timedelta(hours=3):start+=datetime.timedelta(days=1)
+        import time
+        for _ in range(60):
+            states=yt.videos().list(part='status,processingDetails',id=','.join(uploaded)).execute()['items']
+            if len(states)==2 and all(v['status']['privacyStatus']=='private' and v.get('processingDetails',{}).get('processingStatus')=='succeeded' for v in states):break
+            time.sleep(30)
+        else:raise ValueError('Traitement incomplet. Les vidéos restent privées.')
+        for i,ident in enumerate(uploaded):
+            slot=start+datetime.timedelta(hours=18 if i else 0)
+            yt.videos().update(part='status',body=dict(id=ident,status=dict(privacyStatus='private',publishAt=slot.astimezone(datetime.timezone.utc).isoformat(),containsSyntheticMedia=True))).execute()
 def publish():
     yt=api()
     cfg=json.loads(os.environ['RD_APPROVED'])
