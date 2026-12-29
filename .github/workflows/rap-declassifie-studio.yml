@@ -1,0 +1,77 @@
+name: Rap Déclassifié • Studio
+run-name: Rap Déclassifié • ${{ inputs.mode }}
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        required: true
+        description: Étape validée
+        options: [test, redaction, prive, publication]
+permissions:
+  contents: read
+concurrency:
+  group: rap-declassifie-studio
+  cancel-in-progress: false
+jobs:
+  studio:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 300
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install Pillow google-api-python-client google-auth
+      - if: inputs.mode == 'test'
+        run: python test_local.py
+      - if: inputs.mode == 'redaction'
+        run: |
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama.sh"
+          sh "$RUNNER_TEMP/ollama.sh"
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in {1..30}; do ollama list && break || sleep 2; done
+          ollama pull qwen3:8b
+      - if: inputs.mode == 'prive'
+        run: |
+          pip install piper-tts==1.3.0
+          python -m piper.download_voices fr_FR-tom-medium
+      - if: inputs.mode == 'redaction'
+        env:
+          RD_INPUT: ${{ secrets.RD_INPUT }}
+          RD_KEY: ${{ secrets.RD_KEY }}
+        run: |
+          test -n "$RD_INPUT" && test -n "$RD_KEY" || exit 1
+          python studio.py redaction > "$RUNNER_TEMP/redaction.log" 2>&1
+          tar czf dossier.tgz episode.json decoupage.txt
+          printf '%s' "$RD_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 dossier.tgz
+      - if: inputs.mode == 'redaction'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rap-Declassifie
+          path: rd/dossier.tgz.gpg
+          retention-days: 3
+      - if: inputs.mode == 'prive'
+        env:
+          RD_INPUT: ${{ secrets.RD_INPUT }}
+          YT_OAUTH: ${{ secrets.YT_OAUTH }}
+        run: |
+          test -n "$RD_INPUT" && test -n "$YT_OAUTH" || exit 1
+          python -c "import youtube; youtube.api()" > "$RUNNER_TEMP/auth.log" 2>&1
+          python studio.py prive > "$RUNNER_TEMP/production.log" 2>&1
+      - if: inputs.mode == 'publication'
+        env:
+          YT_OAUTH: ${{ secrets.YT_OAUTH }}
+          RD_APPROVED: ${{ secrets.RD_APPROVED }}
+        run: |
+          test -n "$RD_APPROVED" && test -n "$YT_OAUTH" || exit 1
+          python studio.py publication > "$RUNNER_TEMP/publication.log" 2>&1
