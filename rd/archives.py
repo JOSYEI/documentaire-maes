@@ -61,14 +61,14 @@ def music(q):
     for item in search(q):
         text=item['title']+' '+item['caption']
         if re.search(r'military|army|soldier|combat|marines|emergency|police|weapon|munitions|smoke grenade|air force|defense|navy|militaire|mugshot',text,re.I):continue
-        if not re.search(r'rappeu|rapper|rap artist|artiste musical|chanteur|hip hop music|rappers from|hip.hop|concert|festival|performing|musicien|chanteu|scène|musician|singer|on stage|en scène|live at',text,re.I):continue
+        if not re.search(r'guitarist|composer|compositeur|orchestre|pianist|violinist|soprano|baryton|bassist|drummer|auteur.compositeur|disc jockey|musical group|rock band|groupe de musique|rappeu|rapper|rap artist|artiste musical|chanteur|hip hop music|rappers from|hip.hop|concert|festival|performing|musicien|chanteu|scène|musician|singer|on stage|en scène|live at',text,re.I):continue
         yield item
-PRESSE=['lemonde.fr','leparisien.fr','ouest-france.fr','francetvinfo.fr','radiofrance.fr','rts.ch','afp.com','revue21.fr','snepmusique.com','telerama.fr','liberation.fr','france24.com','lalibre.be','bfmtv.com','booska-p.com','lesinrocks.com','lefigaro.fr','rap2france.com','rfi.fr','franceinfo.fr','20minutes.fr','letemps.ch','rtbf.be','lepoint.fr','lequipe.fr','tsugi.fr','konbini.com']
+PRESSE=['justice.fr','justice.gouv.fr','courdecassation.fr','cours-appel.justice.fr','justice.gov','judiciary.uk','bbc.com','theguardian.com','reuters.com','apnews.com','billboard.com','rollingstone.com','france24.com','classical-music.com','lemonde.fr','leparisien.fr','ouest-france.fr','francetvinfo.fr','radiofrance.fr','rts.ch','afp.com','revue21.fr','snepmusique.com','telerama.fr','liberation.fr','france24.com','lalibre.be','bfmtv.com','booska-p.com','lesinrocks.com','lefigaro.fr','rap2france.com','rfi.fr','franceinfo.fr','20minutes.fr','letemps.ch','rtbf.be','lepoint.fr','lequipe.fr','tsugi.fr','konbini.com']
 def domain(url):
     host=urlparse(url).hostname or ''
     return next((d for d in PRESSE if host==d or host.endswith('.'+d)),None)
-def refs(name):
-    page=BeautifulSoup(get('https://fr.wikipedia.org/wiki/'+quote(name.replace(' ','_')),size=8000000),'html.parser')
+def refs(name,language="fr"):
+    page=BeautifulSoup(get('https://'+language+'.wikipedia.org/wiki/'+quote(name.replace(' ','_')),size=8000000),'html.parser')
     links={}
     for a in page.select('a.external[href]'):
         url=a['href'].split('#')[0]
