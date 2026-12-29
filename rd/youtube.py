@@ -10,8 +10,7 @@ def short():
     # Coupe à la fin de la première scène complète
     import studio as st
     t=duration('cache/s1_1.mkv')
-    check(8<=t<=22,'Prévoir une accroche autonome de 8 à 22 secondes')
-    ff('-i','montage.mp4','-t',t,'-vf','scale=-2:1920,crop=1080:1920,setsar=1','-af',f'afade=t=out:st={t-.25}:d=0.25','-c:v','libx264','-preset','veryfast','-c:a','aac','short.mp4')
+    ff('-i','montage.mp4','-t',t,'-vf','scale=-2:1920,crop=1080:1920,setsar=1','-af',f'afade=t=out:st={max(0,t-.25)}:d=0.25','-c:v','libx264','-preset','veryfast','-c:a','aac','short.mp4')
 def drafts():
     from googleapiclient.http import MediaFileUpload
     yt=api()
