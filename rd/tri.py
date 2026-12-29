@@ -28,6 +28,7 @@ def report():
             ok+=1
             if not rows:out.append('Aucun résultat indexé.')
             for source,t,url in sorted(rows,key=lambda a:classify(a[1])):
+                if section=='Justice et procédures' and not re.search(r'\brap\b|rappeu|hip.hop|artiste|chanteu',t,re.I):continue
                 key=re.sub(r'\W','',t.split(' - ')[0].lower())
                 if key in seen:continue
                 seen.add(key)
