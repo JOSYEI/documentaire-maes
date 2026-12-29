@@ -1,0 +1,52 @@
+name: Rap Déclassifié • Production
+run-name: Rap Déclassifié • Production
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 4 * * 0,2,5'
+      timezone: Europe/Paris
+permissions:
+  contents: read
+concurrency:
+  group: rap-declassifie-studio
+  cancel-in-progress: false
+jobs:
+  creation:
+    if: github.ref == 'refs/heads/main' && (vars.RD_MODE == 'AUTO' || vars.RD_MODE == 'PILOTE')
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    defaults:
+      run:
+        working-directory: rd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Connexion de la chaîne
+        env:
+          YT_OAUTH: ${{ secrets.YT_OAUTH }}
+        run: |
+          test -n "$YT_OAUTH" || { echo "Autorisation YouTube manquante"; exit 1; }
+          pip install Pillow google-api-python-client google-auth requests beautifulsoup4
+          python -c "import youtube; youtube.api()" > "$RUNNER_TEMP/auth.log" 2>&1
+      - name: Voix française et moteur de rédaction sur le serveur
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install piper-tts==1.3.0
+          python -m piper.download_voices fr_FR-tom-medium
+          curl -fsSL https://ollama.com/install.sh -o "$RUNNER_TEMP/ollama.sh"
+          sh "$RUNNER_TEMP/ollama.sh"
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in {1..30}; do ollama list && break || sleep 2; done
+          ollama pull qwen3:8b
+      - name: Recherche, archives, vérification, montage et livraison
+        env:
+          YT_OAUTH: ${{ secrets.YT_OAUTH }}
+          RD_MODE: ${{ vars.RD_MODE }}
+        run: |
+          python -u automatique.py > "$RUNNER_TEMP/rd.log" 2>&1 || { echo "Aucun dossier livré ou traitement incomplet. Contrôler les brouillons avant reprise."; exit 1; }
+          echo "Rap Déclassifié • Livraison terminée en mode $RD_MODE" >> "$GITHUB_STEP_SUMMARY"
