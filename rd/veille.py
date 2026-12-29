@@ -6,27 +6,25 @@ from urllib.parse import quote_plus
 from xml.etree import ElementTree as ET
 import os,json,html,re
 from pathlib import Path
-SERIE=[
-('Courants','La drill, de Chicago aux quartiers français','drill rap France Chicago'),
-('Duos','PNL et la force du silence','PNL rap Ademo NOS'),
-('Collectifs','13 Organisé, comment Marseille a réuni ses générations','13 Organisé Marseille rap'),
-('Portraits','Jul et la naissance d’un son marseillais','Jul Marseille rap'),
-('Scènes','Bruxelles, une capitale du rap francophone','rap belge Bruxelles'),
-('Production','Les beatmakers derrière les tubes du rap français','beatmaker rap français'),
-('Carrières','Booba, de Lunatic à l’indépendance','Booba Lunatic rap'),
-('Industrie','Du CD au streaming, comment le rap a changé de public','streaming rap français SNEP')]
+MUSIQUE='(musique OR chanteur OR chanteuse OR musicien OR artiste OR rappeur OR DJ OR producteur OR label OR festival)'
+JUSTICE='(procès OR tribunal OR parquet OR condamnation OR acquittement OR plainte OR enquête OR appel OR jugement)'
+def alertes(fetch):
+    out=[]
+    for q in [MUSIQUE+' '+JUSTICE+' when:7d','(singer OR musician OR band OR "record label") (trial OR lawsuit OR verdict OR court) when:7d']:
+        try:out.extend(fetch(q))
+        except Exception:continue
+    return list(dict.fromkeys(out))
 def news(q):
     url='https://news.google.com/rss/search?q='+quote_plus(q)+'&hl=fr&gl=FR&ceid=FR:fr'
     with urlopen(url,timeout=20) as r:root=ET.fromstring(r.read(3000000))
     return [(e.findtext('source',''),e.findtext('title',''),e.findtext('link','')) for e in root.findall('./channel/item') if e.findtext('link','').startswith('https://news.google.com/')][:30]
 def build(now,fetch=news):
     sunday=now.date()+timedelta(days=6-now.weekday())
-    pos=((sunday-datetime(2027,1,3).date()).days//7)%len(SERIE)
-    cat,title,q=SERIE[pos]
+    cat,title,q='Justice et musique','Enquêtes de la semaine',MUSIQUE+' '+JUSTICE+' when:7d'
     lines=['# Rap Déclassifié','',f'**Rap Déclassifié | {title}**','',f'{cat} · {sunday:%d/%m/%Y} à 18 h 30 (Paris) · créneau de test, aucune publication programmée.',
-           '','Préparer un récit original de 20 à 26 minutes. Ouvrir sur une scène documentée, remonter aux origines, confronter les témoignages et revenir à la scène initiale. Vérifier les dates, les droits et les sources primaires. Après huit semaines, renouveler la grille avant de reprendre un sujet.']
+           '','Préparer un récit accessible à tous. Ouvrir sur une scène documentée, remonter aux origines, confronter les témoignages et revenir à la scène initiale. Vérifier les dates, les droits et les sources primaires.']
     count=0
-    for label,query in [('Dossier de la semaine',q),('Actualité à examiner','rap francophone OR rappeur OR rappeuse when:7d')]:
+    for label,query in [('Dossier de la semaine',q),('Actualité à examiner',MUSIQUE+' '+JUSTICE+' when:30d')]:
         lines+=['','## '+label,'']
         try:items=fetch(query)
         except Exception:items=[]
