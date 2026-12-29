@@ -1,0 +1,46 @@
+{
+ "beds": [
+  {
+   "index": 1,
+   "fichier": "fond_portrait",
+   "ambiance": "portrait",
+   "seed": 7101,
+   "caption": "cinematic hip hop instrumental, mysterious piano, dark ambient pads, slow tempo 80 bpm, suspenseful documentary intro, no vocals"
+  },
+  {
+   "index": 2,
+   "fichier": "fond_ascension",
+   "ambiance": "ascension",
+   "seed": 7102,
+   "caption": "triumphant trap instrumental, energetic 808 bass, bright brass hits, 140 bpm, success story, no vocals"
+  },
+  {
+   "index": 3,
+   "fichier": "fond_enquete",
+   "ambiance": "enquete",
+   "seed": 7103,
+   "caption": "tense investigative underscore, pulsing synth bass, ticking percussion, dark strings, 90 bpm, documentary tension, no vocals"
+  },
+  {
+   "index": 4,
+   "fichier": "fond_justice",
+   "ambiance": "justice",
+   "seed": 7104,
+   "caption": "sober minimal piano and strings, neutral courtroom atmosphere, slow 70 bpm, restrained and discreet, no vocals"
+  },
+  {
+   "index": 5,
+   "fichier": "fond_recueillement",
+   "ambiance": "recueillement",
+   "seed": 7105,
+   "caption": "emotional sad piano, soft strings, memorial atmosphere, very slow 60 bpm, gentle and respectful, no vocals"
+  },
+  {
+   "index": 6,
+   "fichier": "fond_conclusion",
+   "ambiance": "conclusion",
+   "seed": 7106,
+   "caption": "introspective ambient hip hop, warm piano, reflective mood, 75 bpm, hopeful ending, no vocals"
+  }
+ ]
+}
