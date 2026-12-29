@@ -1,0 +1,20 @@
+# Rap Déclassifié
+
+Le workflow **Rap Déclassifié** recherche tous les jours à 9 h 17 (Paris) des signaux de presse via Google Actualités. Le lundi, il ajoute une piste de fond. Les niveaux sont un prétri de titres, sans certification de vérité, sans accès direct aux listes X ni aux livres. Les thèmes tournants sont indicatifs.
+
+**Rap Déclassifié • Production** fonctionne sur GitHub Actions, le mardi, vendredi et dimanche à 4 h 37 heure de Paris. Ce sont des occasions de produire, sans quota. La production autonome ne demande ni PC, ni intervention de ChatGPT, ni dossier ZIP. Le flux Studio séparé permet une reprise manuelle facultative.
+
+## Mise en route unique
+
+1. Activer YouTube Data API v3 dans un projet Google adapté à la diffusion. Autoriser la bonne chaîne en OAuth hors ligne, avec le périmètre https://www.googleapis.com/auth/youtube. Utiliser un client de production et un projet autorisé à publier. Un compte en mode test ou un projet non vérifié peut empêcher la diffusion ou perdre l’accès.
+2. Enregistrer dans Actions Secrets le secret YT_OAUTH contenant le JSON de l’utilisateur autorisé (client_id, client_secret, refresh_token et token_uri). Ne jamais le commettre. Le programme compare la chaîne connectée au handle @RapDeclassifie.
+3. Définir la variable Actions RD_MODE sur PILOTE. Le premier couple de vidéos reste privé. Si une vidéo portant le préfixe de la chaîne existe déjà dans les 50 dernières, la production pilote s’arrête.
+4. Après validation du premier épisode, régler RD_MODE sur AUTO. Seules les futures productions sont programmées. Le pilote reste privé. Supprimer la variable pour arrêter la production. La veille possède son propre bouton de désactivation. L’arrêt ne déprogramme pas les vidéos déjà transmises à YouTube.
+
+## Circuit
+
+Google Actualités → artistes cités → références de presse trouvées via Wikipédia → extraction d’éléments et preuves → narration originale et contrôle par le même modèle Qwen sur Ollama → voix Piper → FFmpeg → miniature et Short → envoi privé → programmation conditionnelle. Recherche d’archives en amont sur Wikimedia Commons avec licences et métadonnées. Pas de génération d’images ni de copie de musique. Les vidéos d’archives sont muettes. Les crédits et les liens accompagnent les exports.
+
+Objectif de 20 à 26 minutes, Short de 8 à 22 secondes. Le premier créneau proposé est 18 h 30 et le Short le lendemain à 12 h 30. Les créneaux restent à mesurer. Les dossiers judiciaires et sensibles sont exclus par filtres et contrôle de modèle. Ce filtrage ne garantit ni les faits, ni les licences, ni l’absence d’erreur. Le modèle peut refuser tous les candidats. Un projet riche en photos mais pauvre en vidéos peut donner un montage répétitif. Les images sont illustratives, pas des preuves d’événements. Les limites des services, la disponibilité des sources, les ressources du serveur et les révocations OAuth peuvent interrompre le fonctionnement. Un envoi partiel peut laisser un seul fichier privé.
+
+Ce dépôt est public. Aucun média, article intégral, jeton ou script privé ne doit être ajouté au suivi Git. Les étapes sont exécutées sur des machines éphémères.
